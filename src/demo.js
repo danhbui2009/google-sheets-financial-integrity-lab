@@ -1,0 +1,31 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { IntegrityLab, parseUsd } from './core/engine.js';
+import { buildSyntheticRequests, goldenCase } from './synthetic.js';
+
+const lab=new IntegrityLab({allowDirectApproval:true,approvalThresholdMinor:50000});
+const actors={owner:'synthetic-owner',reviewer:'synthetic-reviewer'};
+const create=(event,type,amount,customer,date='2026-12-20',period='2026',more={})=>lab.createRequest({source_system:'demo',source_event_id:event,transaction_type:type,amount_minor:typeof amount==='string'?parseUsd(amount):amount,customer_id:customer,effective_date:date,accounting_period:period,...more},{actor:actors.owner});
+const invoice=create('demo-invoice-001','INVOICE_CHARGE','125.50','CUST-001');
+const payment=create('demo-payment-001','PAYMENT_RECEIVED','40.00','CUST-001');
+const credit=create('demo-credit-001','CUSTOMER_CREDIT','5.00','CUST-001');
+const refund=create('demo-refund-001','REFUND','5.00','CUST-001');
+lab.approve(refund.request_id,{reviewer:actors.reviewer,reason:'Synthetic refund approval'});
+for(const r of [invoice,payment,credit,refund])lab.process(r.request_id);
+const before=JSON.stringify({accounts:lab.deriveBalances(),customers:lab.customerBalances(),ledger:lab.ledger.size,postings:lab.postings.size});
+lab.createRequest({source_system:'demo',source_event_id:'demo-invoice-001',transaction_type:'INVOICE_CHARGE',amount_minor:12550,customer_id:'CUST-001',effective_date:'2026-12-20',accounting_period:'2026'},{actor:actors.owner});
+const duplicateStable=before===JSON.stringify({accounts:lab.deriveBalances(),customers:lab.customerBalances(),ledger:lab.ledger.size,postings:lab.postings.size});
+const interrupted=create('demo-recovery-001','INVOICE_CHARGE','30.00','CUST-002');
+try{lab.process(interrupted.request_id,{failAt:'after_partial'});}catch{}
+const recovered=lab.recover(interrupted.request_id);
+const reconciliation=lab.reconcile();
+const preview=lab.previewTransition('2026','2027');
+const transition=lab.executeTransition('2026','2027',{approvedBy:actors.reviewer});
+const golden=goldenCase();
+const synthetic=buildSyntheticRequests();
+const output={project:'Google Sheets Financial Transaction Integrity Lab',mode:'LOCAL_MOCK',actors,demonstration:{posted:[invoice.request_id,payment.request_id,credit.request_id,refund.request_id],duplicate_attempt_no_balance_change:duplicateStable,recovery:recovered,reconciliation_status:reconciliation.status,reconciliation_summary:reconciliation,period_transition:{preview_ready:preview.ready,transition_id:transition.transition_id,opening_balances:transition.opening_balances},final_accounts:lab.deriveBalances(),customer_balances:lab.customerBalances(),ledger_count:lab.ledger.size,posting_count:lab.postings.size,audit_count:lab.audit.length},synthetic_dataset:{seed:41,customers:20,valid_requests:synthetic.valid.length,duplicate_submissions:synthetic.duplicates.length,idempotency_conflicts:synthetic.conflicts.length,fault_fixtures:synthetic.faults.length,golden_case:golden},audit:lab.audit};
+await mkdir('artifacts',{recursive:true});
+await writeFile('artifacts/demo-results.json',JSON.stringify(output,null,2)+'\n');
+await writeFile('artifacts/demo-ledger.csv',['transaction_id,transaction_type,customer_id,amount_minor,currency,effective_date,accounting_period,posting_status',...lab.committedTransactions().map(t=>[t.transaction_id,t.transaction_type,t.customer_id??'',t.amount_minor,t.currency,t.effective_date,t.accounting_period,t.posting_status].join(','))].join('\n')+'\n');
+const dashboard=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Financial Integrity Lab Demo</title><style>body{font:16px system-ui;background:#F9FAFB;color:#1F2937;margin:0;padding:2rem}main{max-width:960px;margin:auto}h1{color:#C2410C}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.card{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:1rem}.value{font-size:1.6rem;font-weight:700}.ok{color:#15803D}small{color:#6b7280}pre{white-space:pre-wrap;background:#fff;padding:1rem;border-radius:12px}</style><main><h1>Financial Transaction Integrity Lab</h1><p>Synthetic local demo · LOCAL_MOCK</p><section class="grid"><article class="card"><small>Committed transactions</small><div class="value">${output.demonstration.ledger_count}</div></article><article class="card"><small>Posting entries</small><div class="value">${output.demonstration.posting_count}</div></article><article class="card"><small>Duplicate left balances unchanged</small><div class="value ok">${output.demonstration.duplicate_attempt_no_balance_change?'YES':'NO'}</div></article><article class="card"><small>Reconciliation</small><div class="value ${output.demonstration.reconciliation_status==='PASS'?'ok':''}">${output.demonstration.reconciliation_status}</div></article></section><h2>Recovery</h2><pre>${JSON.stringify(output.demonstration.recovery,null,2)}</pre><h2>Period rollover opening balances (USD cents)</h2><pre>${JSON.stringify(output.demonstration.period_transition.opening_balances,null,2)}</pre><p><small>Generated from the current demo run. Local mock evidence does not verify live Google Sheets behavior.</small></p></main></html>`;
+await writeFile('portfolio_package/demo-dashboard.html',dashboard+'\n');
+console.log(JSON.stringify({mode:output.mode,...output.demonstration,dataset:output.synthetic_dataset},null,2));

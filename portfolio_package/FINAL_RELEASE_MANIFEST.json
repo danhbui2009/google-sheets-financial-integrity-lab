@@ -1,0 +1,136 @@
+{
+  "project": "Google Sheets Financial Integrity Lab",
+  "version": "v1.0.0",
+  "classification": "OWNER_OPERATED_DEMO_RELEASE_CANDIDATE",
+  "development": "CLOSED",
+  "intended_use": "Local GitHub release candidate for a private single-Owner synthetic demonstration.",
+  "publication": "NOT AUTHORIZED",
+  "archive": "google-sheets-financial-integrity-lab-v1.0.0-release-candidate.zip",
+  "checksum_file": "google-sheets-financial-integrity-lab-v1.0.0-release-candidate.zip.sha256",
+  "file_allowlist": [
+    "CASE_STUDY.md",
+    "DEMO_SCRIPT.md",
+    "KNOWN_LIMITATIONS.md",
+    "LICENSE",
+    "QUICK_START.md",
+    "README.md",
+    "RELEASE_NOTES.md",
+    "VERIFICATION_REPORT.md",
+    "docs/ACCOUNTING_MODEL.md",
+    "docs/ARCHITECTURE.md",
+    "docs/SPREADSHEET_SCHEMA.md",
+    "docs/TRANSACTION_STATE_MACHINE.md",
+    "fixtures/synthetic-clean.json",
+    "fixtures/synthetic-faults.json",
+    "package-lock.json",
+    "package.json",
+    "portfolio_package/FINAL_RELEASE_MANIFEST.json",
+    "portfolio_package/SCREENSHOT_CHECKLIST.md",
+    "portfolio_package/render-evidence.mjs",
+    "portfolio_package/screenshots/01_project_overview.png",
+    "portfolio_package/screenshots/02_transaction_requests.png",
+    "portfolio_package/screenshots/03_approval_workflow.png",
+    "portfolio_package/screenshots/04_double_entry_ledger.png",
+    "portfolio_package/screenshots/05_reconciliation.png",
+    "portfolio_package/screenshots/06_recovery_and_balances.png",
+    "portfolio_package/screenshots/07_regression_tests.png",
+    "src/apps-script/SandboxVerification.gs",
+    "src/apps-script/Schema.gs",
+    "src/apps-script/Workflow.gs",
+    "src/apps-script/appsscript.json",
+    "src/core/engine.js",
+    "src/demo.js",
+    "src/doctor.js",
+    "src/generate-fixtures.js",
+    "src/synthetic.js",
+    "test/core.test.js",
+    "test/sandbox.test.js"
+  ],
+  "exclusions": [
+    "Private Owner and access records",
+    "Private runbooks and raw execution logs",
+    "Private workbook and script identifiers",
+    "Credentials and environment files",
+    "Generated runtime artifacts except approved evidence PNGs",
+    "Commercial drafts",
+    "Git metadata",
+    "Dependencies and caches"
+  ],
+  "license_review": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2026 Bui Huu Danh",
+    "third_party": "No third-party npm dependencies or recorded source reuse. Browser software, OS fonts and platform built-ins are not distributed."
+  },
+  "reproducibility": {
+    "prerequisites": "Node.js >=20 and npm",
+    "verified_environment": "Node.js 24.16.0 / npm 11.13.0",
+    "commands": [
+      "npm ci --offline --no-audit --no-fund",
+      "npm test",
+      "npm run demo",
+      "npm run doctor"
+    ],
+    "tests": {
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0
+    },
+    "demo": {
+      "status": "PASS",
+      "debit_minor": 20550,
+      "credit_minor": 20550,
+      "difference_minor": 0
+    },
+    "doctor": "PASS",
+    "repeat_demo_sha256": {
+      "artifacts/demo-results.json": "6c06e8c6801c95e0131446914ed231a30df3033bb2bf1d9d66949e130b55c49d",
+      "artifacts/demo-ledger.csv": "807250aa3e2f594822727e86ef2948b0debb5e5587b86ee0e1f37d6d1e436de0",
+      "portfolio_package/demo-dashboard.html": "0e1611c6435ff35957db6343520a4e98ac968be3d88a8611f652460fc29a9637"
+    }
+  },
+  "privacy_scan": {
+    "scope": "All archive entry names and text, known private identifiers and execution digests; PNG chunk and visual review.",
+    "limitation": "Pattern scanning and local visual review do not establish that all sensitive content is absent. Final Owner review is pending."
+  },
+  "file_count": 37,
+  "baseline": {
+    "archive": "google-sheets-financial-integrity-lab-v1.0-public-candidate.zip",
+    "sha256": "72256745ef2748d21351cc60af01684e46b09be62172a6f8b1972d9ee2b27d88",
+    "file_count": 27,
+    "protected_files_byte_identical": 13
+  },
+  "allowlist_changes": {
+    "removed": [
+      "portfolio_package/PUBLIC_RELEASE_MANIFEST.json"
+    ],
+    "added": [
+      "LICENSE",
+      "RELEASE_NOTES.md",
+      "portfolio_package/render-evidence.mjs",
+      "portfolio_package/FINAL_RELEASE_MANIFEST.json",
+      "portfolio_package/screenshots/01_project_overview.png",
+      "portfolio_package/screenshots/02_transaction_requests.png",
+      "portfolio_package/screenshots/03_approval_workflow.png",
+      "portfolio_package/screenshots/04_double_entry_ledger.png",
+      "portfolio_package/screenshots/05_reconciliation.png",
+      "portfolio_package/screenshots/06_recovery_and_balances.png",
+      "portfolio_package/screenshots/07_regression_tests.png"
+    ],
+    "reason": "Replace prior manifest; add authorized license, release notes, seven local-output images and the presentation renderer."
+  },
+  "visual_evidence": {
+    "images": [
+      "portfolio_package/screenshots/01_project_overview.png",
+      "portfolio_package/screenshots/02_transaction_requests.png",
+      "portfolio_package/screenshots/03_approval_workflow.png",
+      "portfolio_package/screenshots/04_double_entry_ledger.png",
+      "portfolio_package/screenshots/05_reconciliation.png",
+      "portfolio_package/screenshots/06_recovery_and_balances.png",
+      "portfolio_package/screenshots/07_regression_tests.png"
+    ],
+    "first_six": "Local synthetic demo",
+    "last": "Local regression test",
+    "diagrams": "Four Mermaid diagrams in docs/ARCHITECTURE.md. No standalone exported SVGs.",
+    "metadata": "PNG ancillary metadata removed; visible content reviewed locally."
+  }
+}

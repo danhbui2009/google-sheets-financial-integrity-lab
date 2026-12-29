@@ -1,0 +1,12 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { buildSyntheticRequests, goldenCase } from './synthetic.js';
+const dataset=buildSyntheticRequests();
+const valid=dataset.valid.map((r,i)=>({...r,request_id:`REQ-SYN-${String(i+1).padStart(3,'0')}`,request_status:'DRAFT',requested_by:'synthetic-owner'}));
+const original=valid[1],originalId='TX_'+createHash('sha256').update(`${original.source_system}:${original.source_event_id}`).digest('hex').slice(0,24);
+const clean={mode:'LOCAL_MOCK_FIXTURE',seed:41,currency:'USD',customers:dataset.customers,valid_requests:valid,workflow_examples:{approved_refund:{...valid[5],request_id:'REQ-APPROVED-REFUND',source_event_id:'EVT-APPROVED-REFUND',transaction_type:'REFUND',amount_minor:100,request_status:'APPROVED',approved_by:'synthetic-reviewer'},rejected_adjustment:{...valid[6],request_id:'REQ-REJECTED-ADJUSTMENT',source_event_id:'EVT-REJECTED-ADJUSTMENT',transaction_type:'ADJUSTMENT',amount_minor:100,request_status:'REJECTED'},approved_reversal:{...original,request_id:'REQ-APPROVED-REVERSAL',source_event_id:'EVT-APPROVED-REVERSAL',transaction_type:'REVERSAL',original_transaction_id:originalId,request_status:'APPROVED',approved_by:'synthetic-reviewer'}},duplicate_submissions:dataset.duplicates.map((x,i)=>({original_source_event_id:x.source_event_id,repeat_count:1,expected:'DUPLICATE_ATTEMPT_NO_FINANCIAL_EFFECT'})),conflicting_idempotency_key:{...dataset.conflicts[0],expected_error:'IDEMPOTENCY_CONFLICT'},golden_case:goldenCase()};
+const fault={mode:'LOCAL_MOCK_FAULT_FIXTURE',seed:41,stages:dataset.faults.map((stage,i)=>({case_id:`FAULT-${i+1}`,stage,expected_recovery:stage==='after_commit'?'SYNC_REQUEST_STATUS':'REPLAY_MISSING_DETERMINISTIC_POSTINGS',manual_review_on_evidence_conflict:true})),controlled_discrepancies:[{case_id:'DISC-BALANCE',mutation:'Alter stored account balance snapshot by +1 minor unit',expected:'FAIL'},{case_id:'DISC-ORPHAN',mutation:'Add posting entry with unknown transaction_id',expected:'FAIL'}]};
+await mkdir('fixtures',{recursive:true});
+await writeFile('fixtures/synthetic-clean.json',JSON.stringify(clean,null,2)+'\n');
+await writeFile('fixtures/synthetic-faults.json',JSON.stringify(fault,null,2)+'\n');
+console.log(JSON.stringify({seed:41,customers:dataset.customers.length,valid_requests:valid.length,duplicates:dataset.duplicates.length,conflicts:1,fault_stages:dataset.faults.length},null,2));

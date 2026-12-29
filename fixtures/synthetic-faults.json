@@ -1,0 +1,48 @@
+{
+  "mode": "LOCAL_MOCK_FAULT_FIXTURE",
+  "seed": 41,
+  "stages": [
+    {
+      "case_id": "FAULT-1",
+      "stage": "before_write",
+      "expected_recovery": "REPLAY_MISSING_DETERMINISTIC_POSTINGS",
+      "manual_review_on_evidence_conflict": true
+    },
+    {
+      "case_id": "FAULT-2",
+      "stage": "after_record",
+      "expected_recovery": "REPLAY_MISSING_DETERMINISTIC_POSTINGS",
+      "manual_review_on_evidence_conflict": true
+    },
+    {
+      "case_id": "FAULT-3",
+      "stage": "after_partial",
+      "expected_recovery": "REPLAY_MISSING_DETERMINISTIC_POSTINGS",
+      "manual_review_on_evidence_conflict": true
+    },
+    {
+      "case_id": "FAULT-4",
+      "stage": "before_commit",
+      "expected_recovery": "REPLAY_MISSING_DETERMINISTIC_POSTINGS",
+      "manual_review_on_evidence_conflict": true
+    },
+    {
+      "case_id": "FAULT-5",
+      "stage": "after_commit",
+      "expected_recovery": "SYNC_REQUEST_STATUS",
+      "manual_review_on_evidence_conflict": true
+    }
+  ],
+  "controlled_discrepancies": [
+    {
+      "case_id": "DISC-BALANCE",
+      "mutation": "Alter stored account balance snapshot by +1 minor unit",
+      "expected": "FAIL"
+    },
+    {
+      "case_id": "DISC-ORPHAN",
+      "mutation": "Add posting entry with unknown transaction_id",
+      "expected": "FAIL"
+    }
+  ]
+}

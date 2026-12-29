@@ -1,0 +1,17 @@
+{
+  "name": "google-sheets-financial-integrity-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic local lab for financial transaction integrity using Apps Script compatible design",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.js",
+    "doctor": "node src/doctor.js",
+    "fixtures": "node src/generate-fixtures.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
